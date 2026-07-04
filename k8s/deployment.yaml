@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grpc-virtual-thread-client
+  labels:
+    app: grpc-virtual-thread-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grpc-virtual-thread-client
+  template:
+    metadata:
+      labels:
+        app: grpc-virtual-thread-client
+    spec:
+      containers:
+        - name: grpc-virtual-thread-client
+          image: grpc-virtual-thread-client:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: GRPC_CLIENT_ECHO_SERVER_HOST
+              value: "grpc-virtual-thread-server"
+            - name: GRPC_CLIENT_ECHO_SERVER_PORT
+              value: "9090"
+          resources:
+            requests:
+              cpu: "4000m"
+              memory: "1Gi"
+            limits:
+              cpu: "6000m"
+              memory: "2Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grpc-virtual-thread-client
+  labels:
+    app: grpc-virtual-thread-client
+spec:
+  type: NodePort
+  selector:
+    app: grpc-virtual-thread-client
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      nodePort: 30050

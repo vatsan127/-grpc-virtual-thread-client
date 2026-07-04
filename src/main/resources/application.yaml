@@ -1,3 +1,19 @@
 spring:
   application:
     name: grpc-virtual-thread-client
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8080
+
+grpc:
+  client:
+    echo-server-host: localhost
+    echo-server-port: 9090
+    grpc-direct-executor-enabled: false
+    grpc-virtual-thread-enabled: false
+    grpc-thread-count: 8
+    client-keep-alive-timeout: 5000
+    grpc-shutdown-await-seconds: 30
