@@ -18,7 +18,9 @@ public class EchoClientService {
 
     public EchoResponseDto echo(EchoRequestDto dto) {
         Thread current = Thread.currentThread();
-        log.info("EchoClientService :: calling gRPC echo message='{}' delay={}ms on thread='{}' virtual={}",
+        long start = System.nanoTime();
+
+        log.info("INCOMING request :: message='{}' delay={}ms thread='{}' virtual={}",
                 dto.getMessage(), dto.getDelayMillis(), current.getName(), current.isVirtual());
 
         EchoReply reply = echoStub.echo(EchoRequest.newBuilder()
@@ -33,6 +35,10 @@ public class EchoClientService {
         response.setDelayMillis(reply.getDelayMillis());
         response.setClientThreadName(current.getName());
         response.setClientVirtualThread(current.isVirtual());
+
+        long timeTakenMs = (System.nanoTime() - start) / 1_000_000;
+        log.info("RESPONSE request :: message='{}' timeTakenMs={} serverVirtual={} thread='{}' virtual={}",
+                response.getMessage(), timeTakenMs, response.isServerVirtualThread(), current.getName(), current.isVirtual());
         return response;
     }
 }
